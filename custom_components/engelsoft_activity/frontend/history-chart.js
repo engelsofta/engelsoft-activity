@@ -1,7 +1,7 @@
-import { activityLanguage, activityLocale, activityTranslator, activityNumber } from "./localization.js?v=1.4.0";
-import { escapeHTML as esc } from './model.js?v=1.4.0';
-import { updateDOM } from './dom-update.js?v=1.4.0';
-import { historyPoints, available, isNumeric, valueAt, extent, steppedPath } from './history-model.js?v=1.4.0';
+import { activityLanguage, activityLocale, activityTranslator, activityNumber } from "./localization.js?v=1.4.1";
+import { escapeHTML as esc } from './model.js?v=1.4.1';
+import { updateDOM } from './dom-update.js?v=1.4.1';
+import { historyPoints, available, isNumeric, valueAt, pointIndexAt, extent, steppedPath } from './history-model.js?v=1.4.1';
 
 const HOUR = 3600000;
 const PERIODS = [1, 6, 24, 72, 168];
@@ -11,7 +11,7 @@ const PALETTE = ['#906227', '#24766d', '#5258a7', '#ad4754', '#526f2a', '#276591
 const DARK_PALETTE = ['#edc17f', '#7fe2cf', '#b4baff', '#ff9ba6', '#b7d683', '#89c9ff', '#e8a7df', '#f7b58c'];
 const UNIT_TITLES = new Map([['lx', 'Beleuchtungsstärke'], ['°C', 'Temperatur'], ['°F', 'Temperatur'], ['W', 'Leistung'], ['kW', 'Leistung'], ['%', 'Prozentwerte']]);
 const WIDTH = 1000;
-const css = new URL('./history-chart.css?v=1.4.0', import.meta.url).href;
+const css = new URL('./history-chart.css?v=1.4.1', import.meta.url).href;
 const icon = name => `<ha-icon icon="mdi:${name}" aria-hidden="true"></ha-icon>`;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const tint = color => `style="--series:${color}"`;
@@ -126,6 +126,7 @@ class ActivityHistoryChart extends HTMLElement {
     this.key = key;
     this.data = {};
     this.start = this.end = this.cursor = undefined;
+    this.zoomPreview = null;
     this.ids = [];
     this.markers = [];
     this.hiddenSeries.clear();
@@ -151,7 +152,7 @@ class ActivityHistoryChart extends HTMLElement {
   }
 
   notifySelection() {
-    this.dispatchEvent(new CustomEvent('activity-chart-selection', { bubbles: true, detail: this.ids.length }));
+    this.dispatchEvent(new CustomEvent('activity-chart-selection', { bubbles: true, detail: [...this.ids] }));
   }
 
   name(id) {
@@ -215,19 +216,43 @@ class ActivityHistoryChart extends HTMLElement {
     const box = axis.getBoundingClientRect();
     const position = clamp((event.clientX - box.left) / box.width, 0, 1);
     const pixels = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? this.clientHeight : 1);
-    const hours = clamp(this.hours * Math.exp(clamp(pixels / 400, -.7, .7)), .25, 168);
+    const hours = clamp(this.hours * Math.exp(clamp(pixels / 700, -.7, .7)), .25, 168);
     if (hours === this.hours) return;
     const now = this.now();
     const end = Math.min(now, this.anchor ?? this.end);
     this.cursor = end - (1 - position) * this.hours * HOUR;
     this.anchor = Math.min(now, this.cursor + (1 - position) * hours * HOUR);
     this.hours = hours;
+    this.queueZoom();
+  }
+
+  queueZoom() {
+    this.previewZoom();
     this.request++;
     clearTimeout(this.loadTimer);
     this.loadTimer = setTimeout(() => {
       this.save();
-      void this.load();
-    }, 150);
+      void this.load({ keepZoomPreview: true });
+    }, 180);
+  }
+
+  zoomStyle() {
+    const {scale, offset} = this.zoomPreview || {scale: 1, offset: 0};
+    return `--zoom-scale:${scale};--zoom-offset:${offset}%`;
+  }
+
+  previewZoom() {
+    if (!Number.isFinite(this.start) || !Number.isFinite(this.end)) return;
+    const span = this.hours * HOUR;
+    const end = Math.min(this.anchor ?? Infinity, this.now());
+    this.zoomPreview = {
+      scale: (this.end - this.start) / span,
+      offset: (this.start - (end - span)) / span * 100,
+    };
+    const graphs = this.shadowRoot.querySelector('.graphs');
+    graphs?.classList.add('zooming');
+    graphs?.style.setProperty('--zoom-scale', this.zoomPreview.scale);
+    graphs?.style.setProperty('--zoom-offset', `${this.zoomPreview.offset}%`);
   }
 
   beginPan(event) {
@@ -267,7 +292,8 @@ class ActivityHistoryChart extends HTMLElement {
     void this.load({ panOffset: pan.offset });
   }
 
-  async load({ panOffset = 0 } = {}) {
+  async load({ panOffset = 0, keepZoomPreview = false } = {}) {
+    if (!keepZoomPreview) this.zoomPreview = null;
     this.needsLoad = false;
     clearTimeout(this.loadTimer);
     this.loadTimer = null;
@@ -307,6 +333,7 @@ class ActivityHistoryChart extends HTMLElement {
       clearTimeout(timeout);
       if (request === this.request) {
         this.panOffset = 0;
+        this.zoomPreview = null;
         this.loading = false;
         this.render();
       }
@@ -324,6 +351,16 @@ class ActivityHistoryChart extends HTMLElement {
       this.save();
       this.queueLoad();
       this.shadowRoot.querySelector('[data-entity-search]').focus();
+      return;
+    }
+    if (chart === 'clear') {
+      this.ids = [];
+      this.hiddenSeries.clear();
+      this.markers = [];
+      this.cursor = undefined;
+      this.save();
+      void this.load();
+      this.shadowRoot.querySelector('summary').focus();
       return;
     }
     if (chart === 'remove') {
@@ -364,6 +401,8 @@ class ActivityHistoryChart extends HTMLElement {
       const center = this.cursor ?? (this.anchor ?? this.now()) - this.hours * HOUR / 2;
       this.hours = clamp(this.hours * (chart === 'in' ? .5 : 2), .25, 168);
       this.anchor = Math.min(this.now(), center + this.hours * HOUR / 2);
+      this.queueZoom();
+      return;
     } else if (chart !== 'refresh') this.cursor = null;
     this.save();
     void this.load();
@@ -439,7 +478,23 @@ class ActivityHistoryChart extends HTMLElement {
         reading.textContent = value;
         reading.title = value;
       }
+      const interval = reading.nextElementSibling;
+      if (interval.matches('[data-state-interval]')) {
+        const label = this.stateInterval(series, this.cursor) || 'Zustandsverlauf';
+        if (interval.textContent !== label) interval.textContent = label;
+      }
     }
+  }
+
+  stateInterval(series, time) {
+    const index = pointIndexAt(series.points, time);
+    if (index < 0) return '';
+    const start = series.points[index].time;
+    const next = series.points[index + 1]?.time;
+    const t = this.translate;
+    const from = this.date(start) + (start === this.start ? t(' (Zeitraumbeginn)') : '');
+    const to = this.date(next ?? this.end) + (next === undefined ? t(' (Zeitraumende)') : '');
+    return t("Von {{from}} · Bis {{to}}", {from, to});
   }
 
   picker() {
@@ -466,12 +521,13 @@ class ActivityHistoryChart extends HTMLElement {
     const hidden = this.hiddenSeries.has(id);
     const reading = hidden ? t("Ausgeblendet") : this.readout(series, time);
     const { min, max } = numeric ? extent(points) : {};
+    const showInterval = !hidden && !numeric && points.length > 0;
     const summary = numeric ? (min === max ? t("Konstant") : `${this.number(min)}–${this.number(max)}${unit ? ' ' + unit : ''}`)
       : points.length ? t("Zustandsverlauf") : this.loading ? t("Verlauf wird geladen …") : t("Keine Daten im Zeitraum");
     return `<article class="series" data-key="series-${esc(id)}" ${tint(color)}>
       <div class="series-header"><button class="series-toggle" data-chart="toggle" data-entity="${esc(id)}" aria-pressed="${!hidden}" aria-label="${esc(t(hidden ? "{{name}} einblenden" : "{{name}} ausblenden", { name }))}" title="${esc(name + ' · ' + id)}"><i></i><span>${esc(name)}</span></button>
       <button class="remove" data-chart="remove" data-entity="${esc(id)}" aria-label="${esc(t("{{name}} aus dem Chart entfernen", { name }))}" title="${esc(t("{{name}} aus dem Chart entfernen", { name }))}">${icon('close')}</button></div>
-      <div class="series-reading"><strong data-reading="${esc(id)}" title="${esc(reading)}">${esc(reading)}</strong><small title="${esc(summary)}">${esc(summary)}</small></div></article>`;
+      <div class="series-reading"><strong data-reading="${esc(id)}" title="${esc(reading)}">${esc(reading)}</strong>${showInterval ? `<small data-state-interval>${esc(this.stateInterval(series, time) || summary)}</small>` : `<small title="${esc(summary)}">${esc(summary)}</small>`}</div></article>`;
   }
 
   plot(content, height, label) {
@@ -526,7 +582,7 @@ class ActivityHistoryChart extends HTMLElement {
       else states.push(item);
     }
     const markers = this.rangeMarkers();
-    return `<div class="graphs" style="--cursor:${this.position(time) * 100}%;--pan-offset:${this.pan?.offset ?? this.panOffset ?? 0}px">
+    return `<div class="graphs${this.zoomPreview ? ' zooming' : ''}" style="--cursor:${this.position(time) * 100}%;--pan-offset:${this.pan?.offset ?? this.panOffset ?? 0}px;${this.zoomStyle()}">
       <div class="chart-load" role="status" aria-label="${esc(t("Verlauf wird geladen"))}" ${this.loading ? '' : 'hidden'}></div>
       ${this.markers.length ? `<div class="plot-row marker-row" ${markers.length ? '' : 'aria-hidden="true"'}><span>${esc(t("Ereignis"))}</span><div class="marker-track">${markers.map(marker => `<button style="--at:${this.position(marker.time) * 100}%" data-chart="marker" data-value="${esc(marker.key)}" aria-label="${esc(marker.label + ' · ' + this.date(marker.time))}" title="${esc(marker.label)}">${icon('map-marker')}</button>`).join('')}</div></div>` : ''}
       <div class="graph-grid">${[...groups].map(([unit, items]) => this.numericPlot(items, unit, x)).join('')}
@@ -570,7 +626,7 @@ class ActivityHistoryChart extends HTMLElement {
           ${button('refresh', t("Chart aktualisieren"), 'refresh', !series.length)}
           ${button('export', t("Chart als CSV exportieren"), 'download-outline', !showGraphs || this.loading || !!this.error)}
           </div>
-        </div>${this.picker()}</div>
+                </div>${this.picker()}<button data-chart="clear" ${series.length ? '' : 'disabled'} title="Alle Entitäten aus dem Chart entfernen">${icon('playlist-remove')}Alle entfernen</button></div>
       ${this.feedback ? `<p class="feedback" role="status">${esc(t(this.feedback))}</p>` : ''}
       ${series.length ? `<div class="series-grid">${series.map(item => this.card(item, time)).join('')}</div>` : ''}
       ${showGraphs && this.error ? `<p class="feedback" role="alert">${esc(t(this.error))}</p>` : ''}

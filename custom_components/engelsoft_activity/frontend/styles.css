@@ -48,7 +48,7 @@
 .event-row.status-light{--event-tone:#f0d28a;--event-fill:rgba(224,180,76,.14);--event-edge:rgba(235,196,100,.4)}
 .event-row.status-open{--event-tone:#a9d7df;--event-fill:rgba(115,187,201,.12);--event-edge:rgba(137,200,212,.35)}
 .event-row.status-offline,.event-row.status-alert{--event-tone:#ffc0b7;--event-fill:rgba(218,99,90,.14);--event-edge:rgba(237,131,119,.44)}
-.event-row.status-unknown{--event-tone:#edc995;--event-fill:rgba(211,158,83,.14);--event-edge:rgba(226,182,117,.4)}
+.event-row.status-unknown{--event-tone:#b9bfca;--event-fill:rgba(147,157,171,.13);--event-edge:rgba(147,157,171,.4)}
 .event-row.status-automation{--event-tone:#d7c1ed;--event-fill:rgba(167,124,204,.12);--event-edge:rgba(189,152,221,.35)}
 .event-row:not(.status-neutral):not(.status-off){border-left-color:var(--event-edge)}
 .event-row .event-icon{color:var(--event-tone);border-color:var(--event-edge);background:var(--event-fill)}
@@ -61,7 +61,7 @@
 .light .event-row.status-light{--event-tone:#785719;--event-fill:rgba(197,151,50,.15);--event-edge:rgba(160,121,36,.4)}
 .light .event-row.status-open{--event-tone:#286779;--event-fill:rgba(78,149,167,.12);--event-edge:rgba(62,128,145,.4)}
 .light .event-row.status-offline,.light .event-row.status-alert{--event-tone:#9a302a;--event-fill:rgba(197,82,69,.12);--event-edge:rgba(182,78,67,.42)}
-.light .event-row.status-unknown{--event-tone:#86551e;--event-fill:rgba(195,139,64,.14);--event-edge:rgba(165,111,39,.4)}
+.light .event-row.status-unknown{--event-tone:#586477;--event-fill:rgba(88,100,119,.12);--event-edge:rgba(88,100,119,.35)}
 .light .event-row.status-automation{--event-tone:#714494;--event-fill:rgba(153,102,189,.12);--event-edge:rgba(143,95,177,.35)}
 @media(max-width:600px){.event-row{padding-left:6px}.event-main>.event-state{padding:3px 6px;font-size:10px;gap:4px}.status-neutral .event-state{padding:0}}
 
@@ -163,7 +163,7 @@ header{position:relative}
 .light .histogram button:hover i,.light .histogram button.active i{background:linear-gradient(180deg,#a7bc92,#6f8c58)}
 .light .event-row:not(.status-neutral){background:linear-gradient(90deg,var(--event-fill),transparent 32%)}
 .light .event-row.status-off{background:none}
-.light .event-row.status-unknown{--event-fill:rgba(195,139,64,.085)}
+.light .event-row.status-unknown{--event-fill:rgba(88,100,119,.085)}
 .light .event-row.status-offline,.light .event-row.status-alert{--event-fill:rgba(197,82,69,.085)}
 .light .event-row.status-on,.light .event-row.status-online{--event-fill:rgba(101,153,72,.085)}
 .light .day-label{border-bottom-color:rgba(74,80,62,.2)}
@@ -278,12 +278,12 @@ main{min-height:100vh;min-height:100dvh}
 .event-main>.event-state>ha-icon{display:inline-flex;align-items:center;justify-content:center;align-self:center;flex:0 0 17px;width:17px;height:17px;line-height:0;vertical-align:middle;--mdc-icon-size:17px;--ha-icon-size:17px}
 .event-main>.event-state{color:var(--muted)}
 .status-unknown .event-main>.event-state{color:#b9bfca}
-.status-offline .event-main>.event-state,.status-alert .event-main>.event-state{color:#d5aa82}
+.status-offline .event-main>.event-state,.status-alert .event-main>.event-state{color:var(--event-tone)}
 .event-row.status-unknown .event-state,.event-row.status-offline .event-state,.event-row.status-alert .event-state{justify-self:start;padding:0;border:0;border-radius:0;background:none}
 .event-main>.event-source{grid-column:3;grid-row:1 / span 2;justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0;border:0;border-radius:0;background:none;color:var(--muted);font-size:11px;font-weight:400;letter-spacing:.025em}
 .source-caption{display:none}
 .light .event-row.status-unknown .event-state{color:#586477}
-.light .event-row.status-offline .event-state,.light .event-row.status-alert .event-state{color:#925d32}
+.light .event-row.status-offline .event-state,.light .event-row.status-alert .event-state{color:var(--event-tone)}
 @media(max-width:1100px) and (min-width:601px){.event-main{grid-template-columns:minmax(0,1fr) minmax(130px,28%) minmax(80px,17%);column-gap:12px}}
 @media(max-width:600px){
  .event-main{grid-template-columns:minmax(0,1fr);gap:6px}
@@ -307,13 +307,12 @@ main{min-height:100vh;min-height:100dvh}
 
 /* Important events retain the quiet layout and use a slim edge plus explicit text. */
 .event-row.important-event,.light .event-row.important-event{box-shadow:inset 2px 0 0 #ba916b;background:linear-gradient(90deg,rgba(186,145,107,.07),transparent 60%)}
-.event-row.important-event.status-unknown,.light .event-row.important-event.status-unknown{box-shadow:inset 2px 0 0 #939dab;background:linear-gradient(90deg,rgba(147,157,171,.06),transparent 60%)}
+.event-row.important-event:is(.status-unknown,.status-offline,.status-alert),.light .event-row.important-event:is(.status-unknown,.status-offline,.status-alert){box-shadow:inset 2px 0 0 var(--event-tone);background:linear-gradient(90deg,var(--event-fill),transparent 60%)}
 .importance-label{color:#d5aa82;font-weight:500}
 .status-unknown .importance-label{color:#b9bfca}
-.light .importance-label{color:#925d32}.light .status-unknown .importance-label{color:#586477}
+.light .importance-label{color:var(--event-tone)}.light .status-unknown .importance-label{color:#586477}
 .event-main>.event-state>span{white-space:normal;overflow-wrap:anywhere}
 
-.trace-link{display:inline-block;margin-top:5px;color:var(--gold);font-size:12px;text-underline-offset:3px}
 
 /* The history workspace has its own period, refresh and export controls. */
 .history-view .header-actions,
@@ -327,7 +326,158 @@ main{min-height:100vh;min-height:100dvh}
 .automation-metric ha-icon { width: 15px; height: 15px; --mdc-icon-size: 15px; color: var(--gold); }
 .automation-metric:hover, .automation-metric[aria-pressed="true"] { border-color: var(--gold); }
 
-.row-actions .chart-event { color: var(--gold); }
+.row-actions .chart-event.chart-selected {
+  color: var(--gold);
+  background: var(--control);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
 @media (max-width: 600px) {
   .feed .event-row:has(.chart-event) { min-height: 103px; }
+}
+
+.metrics[hidden],.pulse[hidden]{display:none}
+
+/* Match card hover borders across dark and light themes. */
+@media (hover: hover) {
+  .glass:hover, .light .glass:hover { border-color: var(--gold); }
+}
+
+/* Timeline columns share one grid so headings stay aligned with the events. */
+.feed{container-type:inline-size}
+.timeline-columns,.feed .event-row{
+  --timeline-grid:64px 32px minmax(0,1fr) 106px;
+  --timeline-content:minmax(0,1fr) minmax(138px,29%) minmax(76px,16%) minmax(64px,12%);
+  display:grid;
+  grid-template-columns:var(--timeline-grid);
+  gap:10px;
+  align-items:center;
+  padding-inline:12px;
+}
+.timeline-columns{
+  margin-top:10px;
+  min-height:32px;
+  border-block:1px solid var(--border);
+  background:var(--control);
+  color:var(--muted);
+  font-size:10px;
+  font-weight:650;
+  letter-spacing:.075em;
+  text-transform:uppercase;
+}
+.timeline-column-labels{grid-column:3}
+.timeline-column-labels,.feed .event-main{
+  display:grid;
+  grid-template-columns:var(--timeline-content);
+  gap:14px;
+  align-items:center;
+}
+.feed .event-row{min-height:62px;padding-block:7px}
+.feed .event-main{min-height:0;padding:0}
+.feed .row-actions{flex-direction:row;justify-content:flex-end}
+.feed .event-main>.event-state,.feed .event-main>.event-source,.event-area{
+  grid-row:1;
+  min-width:0;
+}
+.feed .event-main>.event-source{grid-column:4}
+.event-area{grid-column:3;color:var(--muted);font-size:11px}
+.event-identity{display:grid;justify-items:start;gap:3px;min-width:0}
+.feed .event-main .event-name,.feed .event-main .event-filter{
+  display:block;
+  max-width:100%;
+  min-height:0;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:3px;
+  background:none;
+  text-align:left;
+  line-height:1.35;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.feed .event-main .event-filter{color:var(--muted)}
+.feed .event-main .event-entity{font-family:ui-monospace,monospace;font-size:11px}
+.feed .event-main :is(.event-filter,.event-name):hover,
+.feed .event-main :is(.event-filter,.event-name)[aria-pressed=true]{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.feed .event-main :is(.event-filter,.event-name):focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.event-origin{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed .event-main>.event-state{font-size:12px;line-height:1.55}
+.state-from{opacity:.82}
+.state-to{
+  display:inline;
+  padding:1px 5px;
+  border-radius:4px;
+  background:var(--event-fill);
+  color:var(--event-tone);
+  font-weight:650;
+  box-decoration-break:clone;
+  -webkit-box-decoration-break:clone;
+}
+.feed .source-caption{display:none}
+@container (max-width:760px){
+  .timeline-columns{display:none}
+  .feed .event-row{
+    --timeline-grid:54px 30px minmax(0,1fr) auto;
+    gap:8px;
+    padding-inline:8px;
+  }
+  .feed .event-main{
+    grid-template-columns:minmax(0,max-content) minmax(0,1fr);
+    gap:5px 10px;
+  }
+  .feed .event-identity,.feed .event-main>.event-state{grid-column:1 / -1}
+  .feed .event-main>.event-state{grid-row:2}
+  .feed .event-area,.feed .event-main>.event-source{grid-row:3}
+  .feed .event-area{grid-column:1}
+  .feed .event-main>.event-source{grid-column:2}
+}
+@container (max-width:420px){
+  .feed .event-row{--timeline-grid:48px 26px minmax(0,1fr) 32px}
+  .feed .row-actions{flex-direction:column}
+  .feed .event-icon{width:26px;height:26px}
+}
+
+/* Use the same state palette for the leading icon and its state badge. */
+.feed .event-row .event-icon{
+  color:var(--event-tone);
+  border-color:var(--event-edge);
+  background:var(--event-fill);
+}
+.feed .event-row.status-light .event-icon{
+  box-shadow:0 0 9px var(--event-fill);
+}
+.feed .event-main>.event-state>ha-icon{color:var(--event-tone)}
+
+/* Subtle alternating surfaces make long timelines easier to scan. */
+.timeline-columns{border-radius:8px;border-block:0}
+.feed .day-label{border-bottom:0;margin-block:10px 4px;padding-block:5px}
+.feed .event-row{border-radius:7px;border-bottom-color:transparent}
+.feed .event-row:nth-child(even of .event-row):not(.important-event){
+  background:var(--control);
+}
+.feed .event-row:hover,.feed .event-row:focus-within{
+  background-color:var(--hover);
+}
+.feed .event-row:nth-child(even of .event-row):not(.important-event):is(:hover,:focus-within){
+  background-color:var(--hover);
+}
+
+/* Warm glass surface inspired by the Roomcontrol cards. */
+.feed.glass{
+  border-radius:24px;
+  border-color:rgba(207,187,144,.36);
+  background:
+    radial-gradient(ellipse at 87% 0%,rgba(166,116,57,.22),transparent 54%),
+    radial-gradient(ellipse at 5% 38%,rgba(147,103,45,.11),transparent 58%),
+    var(--surface);
+  box-shadow:inset 0 1px 0 rgba(255,244,218,.08);
+}
+.light .feed.glass{
+  background:radial-gradient(ellipse at 87% 0%,rgba(192,148,74,.15),transparent 58%),var(--surface);
+  border-color:rgba(130,100,54,.30);
+}
+.feed .timeline-columns{background:var(--control);box-shadow:inset 0 -1px 0 var(--border)}
+@media (hover: hover){
+  .feed.glass:hover,.light .feed.glass:hover{border-color:var(--gold)}
 }

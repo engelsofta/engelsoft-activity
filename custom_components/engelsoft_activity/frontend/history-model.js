@@ -33,7 +33,7 @@ export function isNumeric(points) {
   return valid.length > 0 && valid.every(point => stateValue(point.state) !== null);
 }
 
-export function valueAt(points, time) {
+export function pointIndexAt(points, time) {
   let low = 0;
   let high = points.length;
   while (low < high) {
@@ -41,7 +41,11 @@ export function valueAt(points, time) {
     if (points[middle].time <= time) low = middle + 1;
     else high = middle;
   }
-  return points[low - 1]?.state;
+  return low - 1;
+}
+
+export function valueAt(points, time) {
+  return points[pointIndexAt(points, time)]?.state;
 }
 
 export function extent(points) {

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/engelsofta/engelsoft-activity/releases/latest"><img src="https://img.shields.io/badge/Version-v1.4.0-e7c65a" alt="Latest release"></a>
+  <a href="https://github.com/engelsofta/engelsoft-activity/releases/latest"><img src="https://img.shields.io/badge/Version-v1.4.1-e7c65a" alt="Latest release"></a>
   <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-2026.11.0%2B-78b6dd" alt="Home Assistant 2026.11.0 or newer"></a>
   <a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=engelsofta&amp;repository=engelsoft-activity&amp;category=integration"><img src="https://img.shields.io/badge/Home%20Assistant-Marketplace-78b6dd" alt="Open in Home Assistant Marketplace"></a>
   <a href="https://github.com/engelsofta/engelsoft-activity/releases"><img src="https://img.shields.io/github/downloads/engelsofta/engelsoft-activity/total?label=Downloads&amp;color=8ba83e" alt="Release downloads"></a>
@@ -35,7 +35,6 @@ Both previews use fictional rooms, devices and events. The panel follows your Ho
 **Supported since Engelsoft Activity 1.2.0.**
 
 - **Triggered by** (*Ausgelöst durch*) under **Weitere Filter** lets you narrow the timeline by linked person, automation, script, integration, or other cause.
-- **Open trace** (*Trace öffnen*) opens the exact automation or script run from the event details. Available to administrators when the event identifies the run and Home Assistant still has its trace.
 
 ## What you get
 
@@ -45,7 +44,7 @@ Both previews use fictional rooms, devices and events. The panel follows your Ho
 - **Favorites and hidden entities:** keep useful events close and reduce noise without changing Home Assistant recording.
 - **Activity chart and insights:** focus on a time segment or see which entities generated the most events.
 - **Entity comparison:** plot up to eight entities with separate scales for different units and state bands for switches and text states. Zoom, inspect values at a shared time, and export the visible range as CSV.
-- **Event details and CSV export:** inspect original messages, timestamps and shared event contexts, or download your filtered timeline.
+- **CSV export:** download your filtered timeline with original messages and timestamps.
 - **Responsive layout:** neutral event rows, fault indicators and controls adapted for desktop and mobile.
 
 ## Install
@@ -66,7 +65,7 @@ After updating, restart Home Assistant and reload your browser.
 - Select **Favoriten** to show starred entities. Each activity row for an entity shows the chart, star and hide controls.
 - **Ausgeblendet** opens a searchable dropdown in the filter row, where you can restore entities individually or all at once. Hiding only affects this panel.
 - Remove an active filter with its ×, or select **Alle Filter löschen**. Select **Jetzt** to return from a historical period to live activity.
-- Select an event for details. Known Shelly button messages are shortened in the timeline; details and CSV exports retain the original message.
+- Select an entity name in the timeline to add it to your filter. Known Shelly button messages are shortened in the timeline and retained in CSV exports.
 
 - Open **Charts** from the side rail and select **Entität hinzufügen** in the toolbar to compare entities. Drag a plot horizontally to move through time, or hold **Ctrl** while scrolling over it to zoom around the pointer. The badge shows the number of selected entities. You can also use the chart icon in an activity row to add the entity and mark that event. Select a saved marker to jump back to its time.
 - Select **Automationen** in the overview to filter the timeline to automations, scripts and scenes.

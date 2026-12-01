@@ -1,5 +1,10 @@
 // Panel copy uses German source strings and English translations.
 const english = Object.freeze({
+  "Zeit": "Time",
+  "Quelle": "Source",
+  " (Zeitraumbeginn)": " (range start)",
+  " (Zeitraumende)": " (range end)",
+  "Von {{from}} · Bis {{to}}": "From {{from}} · To {{to}}",
   "Schalter": "Switches",
   "Licht": "Lights",
   "Sensoren": "Sensors",

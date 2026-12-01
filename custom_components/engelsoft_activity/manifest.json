@@ -10,11 +10,12 @@
     "history",
     "http",
     "logbook",
-    "panel_custom"
+    "panel_custom",
+    "websocket_api"
   ],
   "documentation": "https://github.com/engelsofta/engelsoft-activity",
   "integration_type": "service",
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/engelsofta/engelsoft-activity/issues",
-  "version": "1.4.0"
+  "version": "1.4.1"
 }
