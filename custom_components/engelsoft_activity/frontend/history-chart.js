@@ -1,7 +1,7 @@
-import { activityLanguage, activityLocale, activityTranslator, activityNumber } from "./localization.js?v=1.4.1";
-import { escapeHTML as esc } from './model.js?v=1.4.1';
-import { updateDOM } from './dom-update.js?v=1.4.1';
-import { historyPoints, available, isNumeric, valueAt, pointIndexAt, extent, steppedPath } from './history-model.js?v=1.4.1';
+import { activityLanguage, activityLocale, activityTranslator, activityNumber } from "./localization.js?v=1.4.2";
+import { escapeHTML as esc } from './model.js?v=1.4.2';
+import { updateDOM } from './dom-update.js?v=1.4.2';
+import { historyPoints, available, isNumeric, valueAt, pointIndexAt, extent, steppedPath } from './history-model.js?v=1.4.2';
 
 const HOUR = 3600000;
 const PERIODS = [1, 6, 24, 72, 168];
@@ -11,7 +11,7 @@ const PALETTE = ['#906227', '#24766d', '#5258a7', '#ad4754', '#526f2a', '#276591
 const DARK_PALETTE = ['#edc17f', '#7fe2cf', '#b4baff', '#ff9ba6', '#b7d683', '#89c9ff', '#e8a7df', '#f7b58c'];
 const UNIT_TITLES = new Map([['lx', 'Beleuchtungsstärke'], ['°C', 'Temperatur'], ['°F', 'Temperatur'], ['W', 'Leistung'], ['kW', 'Leistung'], ['%', 'Prozentwerte']]);
 const WIDTH = 1000;
-const css = new URL('./history-chart.css?v=1.4.1', import.meta.url).href;
+const css = new URL('./history-chart.css?v=1.4.2', import.meta.url).href;
 const icon = name => `<ha-icon icon="mdi:${name}" aria-hidden="true"></ha-icon>`;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const tint = color => `style="--series:${color}"`;

@@ -269,7 +269,7 @@ await page.evaluate(()=>{localStorage.setItem('engelsoft-activity-chart:demo-use
 const panel=page.locator('engelsoft-activity-panel');await panel.locator('.event-row').first().waitFor();assert(await panel.evaluate(el=>el.loading));await page.evaluate(()=>demo.resolveHistory());await page.waitForFunction(()=>!document.querySelector('engelsoft-activity-panel').loading);await page.evaluate(()=>demo.callback({events:[],partial:true}));assert(!(await panel.evaluate(el=>el.loading)),'live partial packets cannot restart loading');
 for (const darkMode of [true, false]) {
   await panel.evaluate((el,darkMode)=>{el.hass={...el.hass,themes:{darkMode}};},darkMode);
-  for (const selector of ['.metric', '.pulse', '.filters', '.feed']) {
+  for (const selector of ['.metric', '.pulse', '.filters', '.timeline-day']) {
     const card=panel.locator(selector).first();
     await card.hover();
     assert(await card.evaluate(el=>{
@@ -328,7 +328,7 @@ await panel.evaluate(el=>{
 });
 
 await page.setViewportSize({width:1440,height:1000});
-assert.deepEqual(await panel.locator('.timeline-columns span').allTextContents(),['Zeit','Entität','Zustand','Raum','Quelle']);
+assert.equal(await panel.locator('.timeline-columns').count(),0);
 assert(await panel.locator('.event-row').first().evaluate(row=>row.getBoundingClientRect().height<=66),
   'a standard desktop event stays compact');
 assert.equal(await panel.locator('.event-row').first().locator('.state-to').count(),1);
