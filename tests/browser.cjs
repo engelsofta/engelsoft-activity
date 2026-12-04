@@ -358,6 +358,17 @@ for (const darkMode of [true,false]) {
   }
 }
 for(const width of [1440,900,390,320]){await page.setViewportSize({width,height:1000});assert(await panel.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth+1));assert(await panel.locator('.event-state').first().evaluate(el=>getComputedStyle(el,'::before').display==='none'&&getComputedStyle(el.querySelector('ha-icon')).display!=='none'));assert(await panel.locator('.event-source').first().evaluate(el=>{const source=el.getBoundingClientRect(),state=el.parentElement.querySelector('.event-state').getBoundingClientRect();return innerWidth>600?source.left>=state.right:source.top>=state.bottom;}));}
+for (const width of [760, 600, 500, 390, 320]) {
+  await page.setViewportSize({width, height:1000});
+  const icon = await panel.locator('.event-row > .event-icon').first().evaluate(element => {
+    const box = element.getBoundingClientRect();
+    const glyph = element.querySelector('ha-icon');
+    const glyphBox = glyph.getBoundingClientRect();
+    return [box.width, box.height, glyphBox.width, glyphBox.height, getComputedStyle(glyph).getPropertyValue('--ha-icon-size').trim()];
+  });
+  const expectedSize = width <= 390 ? 26 : 30;
+  assert.deepEqual(icon, [expectedSize, expectedSize, 17, 17, '17px'], `compact timeline icon at ${width}px`);
+}
 await panel.evaluate(el=>{el.filters.muted=['light.demo','switch.demo'];el.render();el.shadowRoot.querySelector('.muted-picker').open=false;});assert.equal(await panel.locator('.muted-picker summary b').textContent(),'2');await panel.locator('.muted-picker summary').click();await panel.locator('[data-action=unmute-all]').click();assert.equal(await panel.locator('.muted-picker summary b').textContent(),'0');assert.equal(await panel.evaluate(el=>el.filters.muted.length),0);await panel.locator('.muted-picker summary').click();await panel.evaluate(el=>{el.view='timeline';el.reset();el.events=[{when:3,entity_id:'light.demo',state:'unavailable'},{when:2,entity_id:'light.demo',state:'on'},{when:1,entity_id:'light.demo',state:'off'}];el.render();});assert.equal(await panel.locator('.important-event').count(),1);assert.equal(await panel.locator('.event-state>span').first().textContent(),'Ein → Nicht verfügbar');assert.equal(await panel.locator('.event-state>span').nth(1).textContent(),'Aus → Ein');await checkChart(page, panel);
 await page.setViewportSize({width:1440,height:1000});
 await panel.evaluate(el=>{

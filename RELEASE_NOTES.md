@@ -1,7 +1,5 @@
-**Glass half full. Zebra fully gone.**
+**The icons stopped stretching. The timeline can relax.**
 
-- The timeline groups events by day in RoomControl-inspired glass cards, with warm highlights and a gold date heading.
-- Fine gold dividers replace alternating row backgrounds.
-- The timeline starts at the date heading, with the column header removed.
+- Event icons in the mobile and compact timeline now stay square and centered in their column, even when the event text wraps.
 
 Restart Home Assistant and reload the browser after updating.
