@@ -1,0 +1,27 @@
+name: Publish v1.4.3 preview
+on:
+  push:
+    branches: ['release-job/1.4.3-mobile-event-icons']
+    paths: ['.github/workflows/publish-v1-4-3-preview.yml']
+permissions:
+  contents: write
+concurrency: activity-v1-4-3-preview
+jobs:
+  publish:
+    if: github.repository == 'engelsofta/engelsoft-activity'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '8e1a46992d4a99a54d8a3e8c826e9d2847915377'
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: python scripts/package.py --tag v1.4.3
+      - name: Publish the HACS preview and runtime archives
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: engelsofta/engelsoft-activity
+        run: |
+          gh release create v1.4.3 dist/*.zip --target '8e1a46992d4a99a54d8a3e8c826e9d2847915377' --prerelease --latest=false --title 'v1.4.3 – The icons stopped stretching.' --notes-file RELEASE_NOTES.md
